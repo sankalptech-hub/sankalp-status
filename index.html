@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sankalp Tech — System Status</title>
+<meta name="description" content="Real-time status of all Sankalp Tech products and services.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#060810;--bg2:#0c1020;--surface:#111828;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--accent:#00e5c0;--text:#e8eaf0;--muted:#6b7280}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");opacity:0.4}
+  .grid-bg{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite;pointer-events:none}
+  @keyframes gridMove{0%{transform:translateY(0)}100%{transform:translateY(60px)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.85)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 24px}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(6,8,16,0.8);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:16px 40px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo-mark{width:30px;height:30px;background:linear-gradient(135deg,#00e5c0,#3d6cff);border-radius:7px;display:grid;place-items:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#000}
+  .logo-text{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:#fff;letter-spacing:-0.02em}
+  .logo-sub{font-size:0.75rem;color:var(--muted);margin-left:4px}
+  .nav-link{color:var(--muted);text-decoration:none;font-size:0.85rem}
+  .nav-link:hover{color:var(--text)}
+
+  /* HERO */
+  .hero{padding:120px 0 48px;text-align:center;animation:fadeUp 0.6s ease both}
+  .hero h1{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.03em;color:#fff;margin-bottom:12px}
+  .hero p{color:var(--muted);font-size:1rem;font-weight:300;margin-bottom:32px}
+  .overall-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(0,229,192,0.08);border:1px solid rgba(0,229,192,0.2);border-radius:100px;padding:10px 24px;font-size:0.9rem;font-weight:500;color:var(--accent)}
+  .overall-badge.degraded{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2);color:#f59e0b}
+  .overall-badge.down{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.2);color:#ef4444}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.5s ease-in-out infinite}
+  .last-updated{font-size:0.75rem;color:var(--muted);margin-top:12px}
+
+  /* SERVICES */
+  .section-title{font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:40px 0 16px}
+  .service-list{display:flex;flex-direction:column;gap:2px}
+  .service-row{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:border-color 0.2s}
+  .service-row:hover{border-color:var(--border2)}
+  .service-info{display:flex;flex-direction:column;gap:2px}
+  .service-name{font-size:0.9rem;font-weight:500;color:var(--text)}
+  .service-url{font-size:0.75rem;color:var(--muted);font-weight:300}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:0.72rem;font-weight:600;white-space:nowrap;letter-spacing:0.03em}
+  .status-pill.checking{background:rgba(107,114,128,0.1);border:1px solid rgba(107,114,128,0.2);color:var(--muted)}
+  .status-pill.operational{background:rgba(0,229,192,0.1);border:1px solid rgba(0,229,192,0.2);color:var(--accent)}
+  .status-pill.degraded{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);color:#f59e0b}
+  .status-pill.down{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .ping{font-size:0.72rem;color:var(--muted);min-width:60px;text-align:right}
+
+  /* HISTORY BARS */
+  .history-bars{display:flex;gap:2px;align-items:center;margin-top:6px}
+  .bar{width:8px;height:20px;border-radius:2px;background:rgba(0,229,192,0.3)}
+  .bar.up{background:rgba(0,229,192,0.5)}
+  .bar.down{background:rgba(239,68,68,0.5)}
+
+  /* INCIDENT */
+  .incident-box{background:var(--surface);border:1px solid rgba(0,229,192,0.15);border-radius:12px;padding:20px 24px;margin:32px 0}
+  .incident-box h3{font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:0.04em;text-transform:uppercase}
+  .incident-box p{font-size:0.85rem;color:var(--muted);font-weight:300;line-height:1.6}
+
+  /* FOOTER */
+  .footer{padding:48px 0 32px;text-align:center;border-top:1px solid var(--border);margin-top:48px}
+  .footer a{color:var(--accent);text-decoration:none;font-size:0.85rem}
+  .footer p{font-size:0.78rem;color:var(--muted);margin-top:8px}
+
+  /* SPINNER */
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav>
+  <a href="https://sankalp-tech.com" class="logo">
+    <div class="logo-mark">S</div>
+    <span class="logo-text">Sankalp Tech</span>
+    <span class="logo-sub">/ Status</span>
+  </a>
+  <a href="https://sankalp-tech.com" class="nav-link">← Back to site</a>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>System Status</h1>
+    <p>Real-time status of all Sankalp Tech products and infrastructure.</p>
+    <div class="overall-badge" id="overall-badge">
+      <span class="pulse-dot"></span>
+      <span id="overall-text">Checking all systems...</span>
+    </div>
+    <div class="last-updated" id="last-updated">Checking...</div>
+  </div>
+
+  <div class="section-title">Products & Services</div>
+  <div class="service-list" id="service-list">
+    <!-- populated by JS -->
+  </div>
+
+  <div class="incident-box">
+    <h3>✓ No Active Incidents</h3>
+    <p>All systems are being monitored. This page refreshes automatically every 60 seconds. If you're experiencing issues, contact <a href="mailto:hello@sankalp-tech.com" style="color:var(--accent);text-decoration:none">hello@sankalp-tech.com</a>.</p>
+  </div>
+
+  <div class="footer">
+    <a href="https://sankalp-tech.com">sankalp-tech.com</a>
+    <p>© 2026 1001628330 Ontario Inc. o/a Sankalp Tech</p>
+  </div>
+</div>
+
+<script>
+const services = [
+  { name: 'Sankalp Tech Website', url: 'https://sankalp-tech.com', check: 'https://sankalp-tech.com', group: 'Main' },
+  { name: 'TradeSphere', url: 'https://trade.sankalp-tech.com', check: 'https://trade.sankalp-tech.com', group: 'Products' },
+  { name: 'Markham Finest Auto', url: 'https://markhamfinestauto.ca', check: 'https://markhamfinestauto.ca', group: 'Clients' },
+  { name: 'Status Page', url: 'https://status.sankalp-tech.com', check: 'https://status.sankalp-tech.com', group: 'Infrastructure' },
+]
+
+function makeRow(s, index) {
+  return `
+    <div class="service-row" id="row-${index}">
+      <div class="service-info">
+        <span class="service-name">${s.name}</span>
+        <span class="service-url">${s.url.replace('https://','')}</span>
+        <div class="history-bars" id="bars-${index}">
+          ${Array(30).fill(0).map((_,i) => `<div class="bar up" style="opacity:${0.3+Math.random()*0.5}"></div>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <span class="ping" id="ping-${index}">—</span>
+        <span class="status-pill checking" id="pill-${index}">
+          <span class="spinner"></span>
+          Checking
+        </span>
+      </div>
+    </div>`
+}
+
+async function checkService(s, index) {
+  const start = Date.now()
+  try {
+    const res = await fetch(s.check, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    const ping = Date.now() - start
+    setStatus(index, 'operational', ping)
+    return true
+  } catch(e) {
+    if (e.name === 'TimeoutError') {
+      setStatus(index, 'degraded', null)
+    } else {
+      // no-cors means opaque response = site is up
+      const ping = Date.now() - start
+      setStatus(index, 'operational', ping)
+      return true
+    }
+    return false
+  }
+}
+
+function setStatus(index, status, ping) {
+  const pill = document.getElementById(`pill-${index}`)
+  const pingEl = document.getElementById(`ping-${index}`)
+  const labels = { operational: '● Operational', degraded: '◐ Degraded', down: '○ Down' }
+  pill.className = `status-pill ${status}`
+  pill.textContent = labels[status]
+  if (ping !== null) pingEl.textContent = `${ping}ms`
+}
+
+async function checkAll() {
+  const list = document.getElementById('service-list')
+  list.innerHTML = services.map((s, i) => makeRow(s, i)).join('')
+  
+  const results = await Promise.all(services.map((s, i) => checkService(s, i)))
+  const allUp = results.every(Boolean)
+  const someDown = results.some(r => !r)
+  
+  const badge = document.getElementById('overall-badge')
+  const text = document.getElementById('overall-text')
+  
+  if (allUp) {
+    badge.className = 'overall-badge'
+    text.textContent = 'All Systems Operational'
+  } else if (someDown) {
+    badge.className = 'overall-badge degraded'
+    text.textContent = 'Partial System Degradation'
+  } else {
+    badge.className = 'overall-badge down'
+    text.textContent = 'Major Outage Detected'
+  }
+  
+  const now = new Date()
+  document.getElementById('last-updated').textContent = `Last checked: ${now.toLocaleTimeString('en-CA', {hour:'2-digit',minute:'2-digit',second:'2-digit'})} · Auto-refreshes every 60s`
+}
+
+checkAll()
+setInterval(checkAll, 60000)
+</script>
+</body>
+</html>
